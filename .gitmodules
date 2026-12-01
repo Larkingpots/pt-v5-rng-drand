@@ -1,0 +1,15 @@
+[submodule "lib/forge-std"]
+	path = lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "lib/bls-solidity"]
+	path = lib/bls-solidity
+	url = https://github.com/randa-mu/bls-solidity
+[submodule "lib/pt-v5-draw-manager"]
+	path = lib/pt-v5-draw-manager
+	url = https://github.com/GenerationSoftware/pt-v5-draw-manager
+[submodule "lib/pt-v5-prize-pool"]
+	path = lib/pt-v5-prize-pool
+	url = https://github.com/GenerationSoftware/pt-v5-prize-pool
+[submodule "lib/pt-v5-twab-controller"]
+	path = lib/pt-v5-twab-controller
+	url = https://github.com/GenerationSoftware/pt-v5-twab-controller

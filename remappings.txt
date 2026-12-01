@@ -1,0 +1,9 @@
+forge-std/=lib/forge-std/src/
+bls-solidity/=lib/bls-solidity/src/
+pt-v5-draw-manager/=lib/pt-v5-draw-manager/src/
+pt-v5-prize-pool/=lib/pt-v5-prize-pool/src/
+pt-v5-twab-controller/=lib/pt-v5-twab-controller/src/
+prb-math/=lib/pt-v5-prize-pool/lib/prb-math/src/
+openzeppelin/=lib/pt-v5-prize-pool/lib/openzeppelin-contracts/contracts/
+ring-buffer-lib/=lib/pt-v5-prize-pool/lib/ring-buffer-lib/src/
+uniform-random-number/=lib/pt-v5-prize-pool/lib/uniform-random-number/src/

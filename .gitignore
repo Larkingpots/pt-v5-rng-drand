@@ -1,0 +1,8 @@
+out/
+cache/
+broadcast/
+.env*
+*.log
+*.tmp
+*.bak
+lcov.info
