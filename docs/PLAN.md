@@ -127,10 +127,10 @@ Phase 2 is done when every row of the matrix below passes, including the fork te
 
 ### Invariant and fuzz tests
 
-- [ ] Under any sequence of requests and fulfilments by any accounts, a draw's random number never changes once set
-- [ ] A draw's round never depends on who calls or when
-- [ ] `isRequestFailed` is always false
-- [ ] `roundAt` is correct and non-decreasing for any timestamp after genesis
+- [x] Under any sequence of requests and fulfilments by any accounts, a draw's random number never changes once set
+- [x] A draw's round never depends on who calls or when
+- [x] `isRequestFailed` is always false
+- [x] `roundAt` is correct and non-decreasing for any timestamp after genesis
 
 ### Fork tests (each mainnet and testnet)
 
