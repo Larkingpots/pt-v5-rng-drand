@@ -84,7 +84,7 @@ Quicknet publishes a threshold BLS signature every 3 seconds, and anyone can ver
 | Random value | `sha256(signature)` |
 | Public key (G2, hex) | `83cf0f2896adee7eb8b5f01fcad3912212c437e0073e911fb90022d3e760183c8c4b450b6a0a6c3ac6a5776a2d1064510d1fec758c921cc22b0e17e63aaf4bcb5ed66304de9cf809bd274ca73bab4af5a6e9c76a4bc09e76eae8991ef5ece45a` |
 | Precompiles used | EIP-2537 (BLS12-381 pairing and curve ops), SHA-256 (`0x02`), modexp (`0x05`, for point decompression) |
-| Verification gas | About 131k (uncompressed signature) to 141k (compressed), per drand's benchmark |
+| Verification gas | About 131k (uncompressed signature) to 141k (compressed), per drand's benchmark, which predates Fusaka. Since Fusaka's ModExp repricing (EIP-7883) decompression costs far more; see Gas, measured |
 
 **Verifier library.** `BLS2.sol` from [randa-mu/bls-solidity](https://github.com/randa-mu/bls-solidity), MIT-licensed and published by the drand team. Its README says it is experimental and unaudited, so it is in audit scope. The repo's `QuicknetRegistry` demo shows the exact verification calls and is the reference for `RngDrand`, except for the order of `verifySingle`'s return values (see `fulfill`). The library's square-root exponent constant is named `P_PLUS_ONE_SLASH_2` but holds (p + 1) / 4, the correct exponent: the name is wrong, the math is right, and the real-round fixtures confirm decompression end to end.
 
@@ -187,17 +187,19 @@ function targetRound(uint24 drawId) public view returns (uint64);
 
 ### Gas, measured
 
-Measured in tests against the pinned PrizePool and DrawManager, and confirmed by a node's `eth_estimateGas` for `fulfill` and the deploy. Totals include the 21k base cost of a transaction. On Arbitrum and the OP Stack chains an L1 data fee comes on top.
+Measured in tests on an Osaka EVM against the pinned PrizePool and DrawManager, and confirmed on all six chains' nodes with `eth_estimateGas` for `fulfill` and the deploy (Dec 11, 2026). Totals include the 21k base cost of a transaction. On Arbitrum and the OP Stack chains an L1 data fee comes on top.
+
+All six chains price ModExp under Fusaka's EIP-7883. Point decompression calls ModExp with a 48-byte exponent, which now costs about 75k more than before Fusaka. This is why `fulfill` costs well above drand's pre-Fusaka benchmark. Bots must set gas limits to match.
 
 | Step | Gas |
 | --- | --- |
 | `requestRandomNumber` | About 58k for a draw's first request (about 37k of execution: one new storage slot plus the PrizePool reads); about 28k for a repeat |
 | `startDraw` (request plus `DrawManager.startDraw`) | About 120k; about 150k for the first draw ever |
-| `fulfill`, new round | About 184k (about 163k of execution: verification, one new slot, the event) |
+| `fulfill`, new round | About 258k (node estimates: about 261k on every chain; 262k on Arbitrum) |
 | `fulfill`, already-stored round | About 24k (early return) |
-| `fulfillAndFinishDraw` (includes `PrizePool.awardDraw`) | About 309k; about 438k for the first award |
+| `fulfillAndFinishDraw` (includes `PrizePool.awardDraw`) | About 383k; about 512k for the first award |
 | A failed `fulfill` | Most of the gas sent: a failing EIP-2537 call consumes all gas forwarded to it |
-| Deploy, including the beacon check | About 1.75M |
+| Deploy, including the beacon check | About 1.84M (node estimates) |
 
 ## Round binding and security rules
 

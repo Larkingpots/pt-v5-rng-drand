@@ -5,8 +5,8 @@ test = "test"
 libs = ["lib"]
 solc = "0.8.24"
 # EIP-2537 precompiles must exist in local tests. solc 0.8.24 compiles for cancun at most;
-# Foundry still runs the tests on a Prague EVM.
-evm_version = "prague"
+# Foundry still runs the tests on an Osaka EVM, matching the six chains (Fusaka ModExp pricing, EIP-7883).
+evm_version = "osaka"
 optimizer = true
 via_ir = false
 gas_reports = ["RngDrand"]
