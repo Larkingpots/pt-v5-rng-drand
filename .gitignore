@@ -6,3 +6,4 @@ broadcast/
 *.tmp
 *.bak
 lcov.info
+!.env.example
