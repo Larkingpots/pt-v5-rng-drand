@@ -134,8 +134,8 @@ Phase 2 is done when every row of the matrix below passes, including the fork te
 
 ### Fork tests (each mainnet and testnet)
 
-- [ ] The constructor's beacon check passes, which confirms EIP-2537 on that chain
-- [ ] Recent real rounds verify on the fork
+- [ ] The constructor's beacon check passes, which confirms EIP-2537 on that chain. It must run on the chain's own node (`eth_call` of the creation code), not in Foundry's local EVM: a Foundry fork takes its precompiles from `evm_version` in `foundry.toml`, so a fork alone proves nothing about the chain
+- [ ] Recent real rounds verify on the chain's node (`eth_call` with `RngDrand`'s code placed by state override)
 - [ ] The full deploy script runs end to end on the fork, and the post-deploy check script passes
 - [ ] Gas report per chain for `requestRandomNumber`, `fulfill` and `fulfillAndFinishDraw`
 
