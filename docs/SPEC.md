@@ -56,7 +56,7 @@ Sixteen decisions are settled; the sections after this one specify how each is i
 | 3 | No switch, no owner, no upgrade path on the RNG | No multisig could hold that power without compromising decentralization. If quicknet stops or the verifier has a bug, pools shut down and funds return to users; recovery is a redeploy. Native RNG will also need a redeploy |
 | 4 | `isRequestFailed` always returns false | Removes DrawManager's retry path, which would otherwise let someone who blocks a beacon force a re-roll |
 | 5 | Each draw's value comes from a drand round fixed by the draw's close time, read from PrizePool, never from the caller | The caller can't steer which round is used; calling early or late gives no choice of outcome |
-| 6 | Round delay of **120 seconds** (40 rounds) after draw close | Covers normal clock skew on all six chains. A longer delay doesn't widen drand's attack surface |
+| 6 | Round delay of **120 seconds** (40 rounds) after draw close, set per deploy as a constructor parameter | Covers normal clock skew on all six chains. A longer delay doesn't widen drand's attack surface. A constructor parameter rather than a constant, so a chain could use a different delay without a code change; the post-deploy check confirms 120 |
 | 7 | The draw ID is the request ID | One request per draw; no separate request counter; a repeated request can't change the outcome |
 | 8 | `RngDrand` checks a known quicknet beacon in its constructor | On a chain without EIP-2537 the deploy reverts, instead of every draw failing silently |
 | 9 | Chains: Ethereum, Optimism, Base, Arbitrum, Gnosis, World Chain | Scroll is dropped (about $1k TVL, EIP-2537 unconfirmed). Arbitrum stays, accepting its sequencer's timestamp latitude |
@@ -185,13 +185,19 @@ function targetRound(uint24 drawId) public view returns (uint64);
 - Events: `RandomNumberRequested(uint32 indexed drawId, uint64 round, address indexed sender)`, `RoundFulfilled(uint64 indexed round, bytes32 randomness, address indexed sender)`.
 - Errors: `DrawNotClosed`, `UnknownRequest`, `RequestNotComplete`, `InvalidSignatureLength`, `InvalidSignature`, `BeaconCheckFailed`.
 
-### Gas, estimated
+### Gas, measured
+
+Measured in tests against the pinned PrizePool and DrawManager, and confirmed by a node's `eth_estimateGas` for `fulfill` and the deploy. Totals include the 21k base cost of a transaction. On Arbitrum and the OP Stack chains an L1 data fee comes on top.
 
 | Step | Gas |
 | --- | --- |
-| `requestRandomNumber` | About 25–30k (one new storage slot plus two PrizePool reads) |
-| `fulfill` | About 140–160k (verification plus one new slot) |
-| Reads during `finishDraw` | A few thousand |
+| `requestRandomNumber` | About 58k for a draw's first request (about 37k of execution: one new storage slot plus the PrizePool reads); about 28k for a repeat |
+| `startDraw` (request plus `DrawManager.startDraw`) | About 120k; about 150k for the first draw ever |
+| `fulfill`, new round | About 184k (about 163k of execution: verification, one new slot, the event) |
+| `fulfill`, already-stored round | About 24k (early return) |
+| `fulfillAndFinishDraw` (includes `PrizePool.awardDraw`) | About 309k; about 438k for the first award |
+| A failed `fulfill` | Most of the gas sent: a failing EIP-2537 call consumes all gas forwarded to it |
+| Deploy, including the beacon check | About 1.75M |
 
 ## Round binding and security rules
 

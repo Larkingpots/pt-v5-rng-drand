@@ -307,7 +307,7 @@ The biggest risk is a bug in the unaudited BLS library; the biggest unknown is t
 - [ ] Choose the audit firm; agree its timeline and cost
 - [ ] Decide who hosts and funds our draw bot, and where its rewards go
 - [ ] Choose RPC providers for fork tests, the bot and the check scripts
-- [ ] Decide whether the 120-second delay stays a constructor setting or becomes a constant (comment open in the specification)
+- [x] Decide whether the 120-second delay stays a constructor setting or becomes a constant: **constructor setting** (decided Dec 11, 2026)
 - [ ] Read `shutdownAt()` on all seven old prize pools
 - [ ] Set launch dates per chain (`first_draw_starts_at`)
 - [ ] Confirm which peripheral contracts need redeploying with the new pools (EzDepositor, PrizePoolTwabRewards, TwabRewards, VaultBooster)
