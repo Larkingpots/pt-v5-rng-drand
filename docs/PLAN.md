@@ -154,7 +154,7 @@ The audit covers the only new on-chain code: `RngDrand` and the unaudited `BLS2.
 
 - `RngDrand.sol`
 - `BLS2.sol` from `bls-solidity`, at the pinned commit, including point decompression and hash-to-curve
-- The `drand` changes to `DeployPrizePool.s.sol` (deploy order, constructor arguments)
+- The `drand` changes to `DeployPrizePool.s.sol` (deploy order, constructor arguments), as a separate follow-up review once they are written. The first audit covers `RngDrand.sol` and `BLS2.sol`
 
 **Out of scope:** DrawManager, PrizePool, PrizeVault and the other unchanged contracts, which are redeployed byte-for-byte from audited versions. The bot is off-chain and can't affect outcomes.
 

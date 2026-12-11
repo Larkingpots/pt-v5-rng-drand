@@ -1,9 +1,10 @@
+# Foundry
 out/
 cache/
 broadcast/
-.env*
-*.log
-*.tmp
-*.bak
 lcov.info
+
+# Local environment
+.env
+.env.*
 !.env.example
